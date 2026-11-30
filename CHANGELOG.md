@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12 — 2026-12-01
+
+- `BookSearchFiltersModal`: row mode for Language and Genres. New props `onLanguagesPress` and `onGenresPress` show each as one row (like Where with `onNeighbourhoodsPress`) that opens the host's full-screen picker with the unapplied draft; the host passes the result back through `value`. New labels `anyLanguage` and `anyGenre` for the empty rows. Chips stay the default.
+
 ## 0.1.11 — 2026-11-23
 
 - `CatalogMarketplaceNavbar`: the button inside the search field can be something other than filters. New props `filterIcon` (default `tune-variant`), `filterAccessibilityLabel` (default "Filter results") and `filterBadge` (`count`, the default, or `dot`, which shows a dot when `activeFilterCount` is above 0). SwapLibro uses it for sort.

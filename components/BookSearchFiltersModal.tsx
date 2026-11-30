@@ -64,6 +64,9 @@ export type BookSearchFiltersLabels = {
   showFewerGenres: string;
   /** Spoken “and N more” after the first two neighbourhoods. */
   moreLocations: (count: number) => string;
+  /** Empty values for the Language and Genres rows (row mode). */
+  anyLanguage: string;
+  anyGenre: string;
 };
 
 export type BookSearchFilterOption = {
@@ -113,6 +116,13 @@ export type BookSearchFiltersModalProps = {
    * `popularGenreValues`) and a “See all N genres” button.
    */
   onAllGenresPress?: (draft: BookSearchFiltersValue) => void;
+  /**
+   * Row mode: Language and Genres show as one row each (like Where) that
+   * opens the host's full-screen picker with the unapplied draft. The host
+   * passes the result back through `value`.
+   */
+  onLanguagesPress?: (draft: BookSearchFiltersValue) => void;
+  onGenresPress?: (draft: BookSearchFiltersValue) => void;
   popularGenreValues?: string[];
   /**
    * Genre chips (selected, then `popularGenreValues`) with a “See all N
@@ -171,6 +181,8 @@ export function BookSearchFiltersModal({
   onClose,
   onApply,
   onNeighbourhoodsPress,
+  onLanguagesPress,
+  onGenresPress,
   onAllGenresPress,
   popularGenreValues = [],
   expandGenresInline = false,
@@ -204,6 +216,8 @@ export function BookSearchFiltersModal({
     seeAllGenres: count => `See all ${count} genres`,
     showFewerGenres: 'Show fewer genres',
     moreLocations: count => `+${count}`,
+    anyLanguage: 'Any language',
+    anyGenre: 'Any genre',
     ...labelsOverride,
   };
   const [draftValue, setDraftValue] = React.useState(value);
@@ -281,6 +295,17 @@ export function BookSearchFiltersModal({
       : `${draftLocations.slice(0, 2).join(', ')} ${labels.moreLocations(
           draftLocations.length - 2,
         )}`;
+
+  const summarise = (values: string[], options: BookSearchFilterOption[]) => {
+    const names = values.map(
+      item => options.find(option => option.value === item)?.label ?? item,
+    );
+    return names.length <= 2
+      ? names.join(', ')
+      : `${names.slice(0, 2).join(', ')} ${labels.moreLocations(
+          names.length - 2,
+        )}`;
+  };
 
   const updateDraft = (next: BookSearchFiltersValue) => setDraftValue(next);
   const resetDraft = () => {
@@ -534,7 +559,24 @@ export function BookSearchFiltersModal({
             }
           />
 
-          {languageOptions.length ? (
+          {onLanguagesPress ? (
+            <View style={styles.group}>
+              <GroupHeading
+                title={labels.languages}
+                formatSelected={labels.selectedCount}
+                selectedCount={(draftValue.languages ?? []).length}
+                theme={theme}
+              />
+              <PickerRow
+                label={labels.languages}
+                summary={summarise(draftValue.languages ?? [], languageOptions)}
+                placeholder={labels.anyLanguage}
+                theme={theme}
+                onPress={() => onLanguagesPress(draftValue)}
+                testID={`${testID}-languages`}
+              />
+            </View>
+          ) : languageOptions.length ? (
             <FilterGroup
               title={labels.languages}
               formatSelected={labels.selectedCount}
@@ -550,6 +592,24 @@ export function BookSearchFiltersModal({
             />
           ) : null}
 
+          {onGenresPress ? (
+            <View style={styles.group}>
+              <GroupHeading
+                title={labels.genres}
+                formatSelected={labels.selectedCount}
+                selectedCount={draftValue.genres.length}
+                theme={theme}
+              />
+              <PickerRow
+                label={labels.genres}
+                summary={summarise(draftValue.genres, genreOptions)}
+                placeholder={labels.anyGenre}
+                theme={theme}
+                onPress={() => onGenresPress(draftValue)}
+                testID={`${testID}-genres`}
+              />
+            </View>
+          ) : (
           <View style={styles.group}>
             <GroupHeading
               title={labels.genres}
@@ -637,6 +697,7 @@ export function BookSearchFiltersModal({
               </Pressable>
             ) : null}
           </View>
+          )}
 
           {showCreditRange ? (
             <View style={styles.group}>
@@ -939,6 +1000,58 @@ function FilterOptions({
         );
       })}
     </View>
+  );
+}
+
+/** Where / Language / Genres in row mode: value (or placeholder) and a chevron. */
+function PickerRow({
+  label,
+  summary,
+  placeholder,
+  theme,
+  onPress,
+  testID,
+}: {
+  label: string;
+  summary: string;
+  placeholder: string;
+  theme: ReturnType<typeof mergeSwapLibroNavbarTheme>;
+  onPress: () => void;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${summary || placeholder}`}
+      onPress={onPress}
+      style={[
+        styles.locationDropdown,
+        {
+          backgroundColor: theme.colors.inputBackground,
+          borderColor: theme.colors.border,
+        },
+      ]}
+      testID={testID}
+    >
+      <View style={styles.locationValueWrap}>
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.locationValue,
+            {
+              color: summary ? theme.colors.textPrimary : theme.colors.textMuted,
+            },
+          ]}
+        >
+          {summary || placeholder}
+        </Text>
+      </View>
+      <MaterialDesignIcons
+        name="chevron-right"
+        size={20}
+        color={theme.colors.textMuted}
+      />
+    </Pressable>
   );
 }
 
