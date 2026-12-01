@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13 — 2026-12-01
+
+- `BookSearchFiltersModal`: `onConditionsPress` shows Condition as one row too (like Language and Genres), opening the host's picker with the unapplied draft. New label `anyCondition`.
+
 ## 0.1.12 — 2026-12-01
 
 - `BookSearchFiltersModal`: row mode for Language and Genres. New props `onLanguagesPress` and `onGenresPress` show each as one row (like Where with `onNeighbourhoodsPress`) that opens the host's full-screen picker with the unapplied draft; the host passes the result back through `value`. New labels `anyLanguage` and `anyGenre` for the empty rows. Chips stay the default.

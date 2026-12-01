@@ -67,6 +67,7 @@ export type BookSearchFiltersLabels = {
   /** Empty values for the Language and Genres rows (row mode). */
   anyLanguage: string;
   anyGenre: string;
+  anyCondition: string;
 };
 
 export type BookSearchFilterOption = {
@@ -123,6 +124,8 @@ export type BookSearchFiltersModalProps = {
    */
   onLanguagesPress?: (draft: BookSearchFiltersValue) => void;
   onGenresPress?: (draft: BookSearchFiltersValue) => void;
+  /** Row mode for Condition too (0.1.13), like Language and Genres. */
+  onConditionsPress?: (draft: BookSearchFiltersValue) => void;
   popularGenreValues?: string[];
   /**
    * Genre chips (selected, then `popularGenreValues`) with a “See all N
@@ -183,6 +186,7 @@ export function BookSearchFiltersModal({
   onNeighbourhoodsPress,
   onLanguagesPress,
   onGenresPress,
+  onConditionsPress,
   onAllGenresPress,
   popularGenreValues = [],
   expandGenresInline = false,
@@ -218,6 +222,7 @@ export function BookSearchFiltersModal({
     moreLocations: count => `+${count}`,
     anyLanguage: 'Any language',
     anyGenre: 'Any genre',
+    anyCondition: 'Any condition',
     ...labelsOverride,
   };
   const [draftValue, setDraftValue] = React.useState(value);
@@ -545,6 +550,24 @@ export function BookSearchFiltersModal({
           </View>
           )}
 
+          {onConditionsPress ? (
+            <View style={styles.group}>
+              <GroupHeading
+                title={labels.condition}
+                formatSelected={labels.selectedCount}
+                selectedCount={draftValue.conditions.length}
+                theme={theme}
+              />
+              <PickerRow
+                label={labels.condition}
+                summary={summarise(draftValue.conditions, conditionOptions)}
+                placeholder={labels.anyCondition}
+                theme={theme}
+                onPress={() => onConditionsPress(draftValue)}
+                testID={`${testID}-conditions`}
+              />
+            </View>
+          ) : (
           <FilterGroup
             title={labels.condition}
             formatSelected={labels.selectedCount}
@@ -558,6 +581,7 @@ export function BookSearchFiltersModal({
               })
             }
           />
+          )}
 
           {onLanguagesPress ? (
             <View style={styles.group}>
